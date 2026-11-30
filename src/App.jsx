@@ -1,56 +1,29 @@
-import { useState } from "react";
-import CategoryForm from "./components/CategoryForm";
-import CategoryTable from "./components/CategoryTable";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { LedgerProvider } from "./context/LedgerProvider";
+import MainLayout from "./layouts/MainLayout";
+import CategoriesPage from "./pages/CategoriesPage";
+import DashboardPage from "./pages/DashboardPage";
+import NotFoundPage from "./pages/NotFoundPage";
+import TransactionsPage from "./pages/TransactionsPage";
 
+/**
+ * Root application entry defining client-side routes via React Router.
+ * Each page in src/pages/ owns its own route and UI coordination, while
+ * MainLayout provides the shared header, connection banner, footer, and toast.
+ */
 export default function App() {
-  const [categories, setCategories] = useState([
-    { id: 1, name: "Freelance Web Dev", desc: "Client project milestone" },
-  ]);
-  const [catName, setCatName] = useState("");
-  const [catDesc, setCatDesc] = useState("");
-
-  function handleAddCategory(event) {
-    event.preventDefault();
-    if (!catName.trim() || !catDesc.trim()) return;
-
-    const newEntry = {
-      id: Date.now(),
-      name: catName.trim(),
-      desc: catDesc.trim(),
-    };
-
-    setCategories((currentCategories) => [...currentCategories, newEntry]);
-    setCatName("");
-    setCatDesc("");
-  }
-
-  function handleDeleteCategory(idToRemove) {
-    setCategories((currentCategories) =>
-      currentCategories.filter((item) => item.id !== idToRemove),
-    );
-  }
-
   return (
-    <main className="container py-4">
-      <h1>Income Category Manager (React + Vite)</h1>
-      <p>
-        Total Active Categories: <strong className="counter-badge">{categories.length}</strong>
-      </p>
-
-      <CategoryForm
-        categoryName={catName}
-        categoryDescription={catDesc}
-        onCategoryNameChange={setCatName}
-        onCategoryDescriptionChange={setCatDesc}
-        onSubmit={handleAddCategory}
-      />
-
-      <hr />
-      <h2>List of Income Categories</h2>
-      <CategoryTable
-        categories={categories}
-        onDeleteCategory={handleDeleteCategory}
-      />
-    </main>
+    <BrowserRouter>
+      <LedgerProvider>
+        <Routes>
+          <Route element={<MainLayout />}>
+            <Route index element={<DashboardPage />} />
+            <Route path="categories" element={<CategoriesPage />} />
+            <Route path="transactions" element={<TransactionsPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </LedgerProvider>
+    </BrowserRouter>
   );
 }
